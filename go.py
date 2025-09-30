@@ -903,9 +903,16 @@ class Root:
 
     @cherrypy.expose
     def _login_(self, redirect=""):
-        if redirect:
-            return self.redirect(redirect)
-        return self.undirect()
+        """Initiate SSO login when user clicks the login link.
+        If already logged in, redirect back to the requested page.
+        """
+        # Default to the current page if no redirect target was supplied
+        target = redirect or getCurrentEditableUrl()
+        # Trigger SSO flow if not logged in; this will raise an HTTPRedirect
+        # to cfg_urlSSO with 'target' encoded as the return URL when needed.
+        getSSOUsername(redirect=target)
+        # If we get here, the user is already logged in; send them to target
+        return self.redirect(target)
 
     @cherrypy.expose
     def me(self):
